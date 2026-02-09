@@ -1,0 +1,215 @@
+body {
+    padding-top: 10%;
+    padding-bottom: 40px;
+    background:url(../img/linen.jpg) repeat #d1d5d8;
+}
+.form-signin {
+    max-width: 330px;
+    padding: 15px;
+    margin: 0 auto;
+}
+.form-signin .form-control {
+    position: relative;
+    height: auto;
+        -webkit-box-sizing: border-box;
+        -moz-box-sizing: border-box;
+        box-sizing: border-box;
+    padding: 10px;
+    font-size: 16px;
+}
+.liblogin {
+    font-size: 14px;
+    text-align:center;
+    font-weight: bold;
+}
+.title-acad {
+    padding-bottom:30px;
+    font-size: 32px;
+    text-align:center;
+    font-weight: bold;
+    color:#353535;
+}
+.title-pia {
+    font-size: 18px;
+    text-align:center;
+    font-weight: bold;
+}
+.colorgraph {
+    height: 7px;
+    border-top: 0;
+    background: #c4e17f;
+    border-radius: 5px;
+    margin-top: 0;
+    background-image: -webkit-linear-gradient(left, #1b1b35, #21213f, #272747, #313178,#6a6af4 , #8585f6, #c6c6fb, #e3e3fd, #fee9e9, #ff4347, #e1000f, #c9191e);
+    background-image: -moz-linear-gradient(left, #1b1b35, #21213f, #272747, #313178,#6a6af4 , #8585f6, #c6c6fb, #e3e3fd, #fee9e9, #ff4347, #e1000f, #c9191e);
+    background-image: -o-linear-gradient(left,  #1b1b35, #21213f, #272747, #313178,#6a6af4 , #8585f6, #c6c6fb, #e3e3fd, #fee9e9, #ff4347, #e1000f, #c9191e);
+    background-image: linear-gradient(to right, #1b1b35, #21213f, #272747, #313178,#6a6af4 , #8585f6, #c6c6fb, #e3e3fd, #fee9e9, #ff4347, #e1000f, #c9191e);
+}
+.img-acad {
+    background: url(../img/acad-dijon.png) no-repeat;
+    width: 150px; /* Width of new image */
+    height: 155px; /* Height of new image */
+    padding-left: 150px; /* Equal to width of new image */
+}
+
+@media screen and (max-width: 480px) {
+    body {
+        padding-top: 10px;
+        padding-bottom: 10px;
+        background-color: #eee;
+    }
+    .title-acad {
+        font-size:20px;
+        padding-bottom:5px;
+    }
+    .colorgraph {
+        height:4px;
+    }
+    .title-pia {
+        font-size: 14px;
+    }
+}
+
+@media screen and (max-width: 1200px) {
+    .img-acad {
+        background: url(../img/acad-dijon-resp.png) no-repeat;
+        width: 235px; /* Width of new image */
+        height: 110px; /* Height of new image */
+        padding-left: 235px; /* Equal to width of new image */
+    }
+}
+
+/*
+    Surcharge bootstrap
+*/
+.btn-primary {
+    color: #000091;
+    background:url(../img/linen.jpg) repeat #d1d5d8;
+    border-color: #000091;
+}
+.btn-primary:focus,
+.btn-primary.focus {
+    color: #fff;
+    background-color: #000091;
+    border-color: #000091;
+}
+.btn-primary:hover {
+    color: #fff;
+    background: none;
+    background-color: #000091;
+    border-color: #000091;
+}
+.btn-primary:active,
+.btn-primary.active,
+.open > .dropdown-toggle.btn-primary {
+    color: #fff;
+    background-color: #000091;
+    border-color: #000091;
+}
+.btn-primary:active:hover,
+.btn-primary.active:hover,
+.open > .dropdown-toggle.btn-primary:hover,
+.btn-primary:active:focus,
+.btn-primary.active:focus,
+.open > .dropdown-toggle.btn-primary:focus,
+.btn-primary:active.focus,
+.btn-primary.active.focus,
+.open > .dropdown-toggle.btn-primary.focus {
+    color: #fff;
+    background-color: #6D3B8F;
+    border-color: #122b40;
+}
+.btn-primary:active,
+.btn-primary.active,
+.open > .dropdown-toggle.btn-primary {
+    background-image: none;
+}
+.btn-primary.disabled,
+.btn-primary[disabled],
+fieldset[disabled] .btn-primary,
+.btn-primary.disabled:hover,
+.btn-primary[disabled]:hover,
+fieldset[disabled] .btn-primary:hover,
+.btn-primary.disabled:focus,
+.btn-primary[disabled]:focus,
+fieldset[disabled] .btn-primary:focus,
+.btn-primary.disabled.focus,
+.btn-primary[disabled].focus,
+fieldset[disabled] .btn-primary.focus,
+.btn-primary.disabled:active,
+.btn-primary[disabled]:active,
+fieldset[disabled] .btn-primary:active,
+.btn-primary.disabled.active,
+.btn-primary[disabled].active,
+fieldset[disabled] .btn-primary.active {
+    background-color: #754595;
+    border-color: #633185;
+}
+.btn-primary .badge {
+    color: #754595;
+    background-color: #fff;
+}
+
+#gest-mdp a{
+    font-weight: bold;
+    color: black;
+}
+
+#gest-mdp {
+     padding-bottom: 50px;
+ }
+
+.glyphicon-exclamation-sign  {
+    color: #754595;
+}
+
+#gest-mdp .glyphicon-lock  {
+    color: #DF3A01;
+}
+
+#gest-mdp .glyphicon-bell  {
+    color: #ff9f33;
+}
+
+
+.glyphicon-remove  {
+            color: red;
+            float: right;
+            cursor: pointer;
+}
+
+#copyright{
+        text-align: center;
+}
+
+
+#helppopup{
+    border: 1px solid black;
+    display:none;
+    padding:10px 20px;
+    position:absolute;
+    width:100%;
+    /*    top:-200px;*/
+    top:-500px;
+    left:0px;
+    z-index:200;
+    -moz-border-radius:1em 1em 1em 1em;
+    -webkit-border-radius:1em 1em 1em 1em;
+    border-radius:1em 1em 1em 1em;
+    -moz-box-shadow:0 1px 4px rgba(0, 0, 0, 0.27), 0 0 40px rgba(0, 0, 0, 0.06) inset, -10px -5px 31px rgba(0, 0, 0, 0.27);
+    -webkit-box-shadow:0 1px 4px rgba(0, 0, 0, 0.27), 0 0 40px rgba(0, 0, 0, 0.06) inset, -10px -5px 31px rgba(0, 0, 0, 0.27);
+    box-shadow:0 1px 4px rgba(0, 0, 0, 0.27), 0 0 40px rgba(0, 0, 0, 0.06) inset, -10px -5px 31px rgba(0, 0, 0, 0.27);
+    background:-moz-linear-gradient(center top , rgba(255, 255, 255, 0.9), #EDEDED) repeat scroll 0 0 transparent;
+    background-image: -webkit-gradient(linear,left top,left bottom, from(rgba(255,255,255,0.9)),to(rgba(237,237,237,1)));
+    border: 1px solid #EFEFEF;
+    cursor:help;
+    font-size:0.8em;
+}
+
+#boxhelp a:active div#helppopup, div#helppopup:target {
+    display: block;
+}
+
+div#helppopup:focus{
+    display: none;
+}

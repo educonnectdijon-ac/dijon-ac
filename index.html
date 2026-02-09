@@ -1,0 +1,432 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="fr" lang="fr">
+    <head>
+        <meta http-equiv="Pragma" content="no-cache"/>
+        <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"/>
+        <meta http-equiv='Expires' content='Mon, 26 Jul 1997 05:00:00 GMT'/>
+        <meta http-equiv="Content-Type" CONTENT="text/html; charset=utf-8"/>
+        <title>PIA de l'Acad&eacute;mie de Dijon</title>
+        <link rel='stylesheet' type='text/css' href='css/leaves-dijon.css'>
+        <link rel='shortcut icon' type='image/x-icon' href='favicon.ico'>
+        <script type="text/javascript" src="scripts/mootools-core-1.4.2.js"></script>
+<script type="text/javascript" src="scripts/tools.js?v=2.0"></script>
+<script type="text/javascript" src="scripts/etabs.js"></script>
+<script type="text/javascript" src="scripts/homonymes.js"></script>
+<script type="text/javascript">
+// Fonctions de détection automatique des mots de passe OTP (contribution de Christophe Léon)
+function HideOTPCheck()
+{
+	HideField('securid_reg_label');HideField('securid_register');
+	$('securid_register').set('checked',false);
+}
+function ShowOTPCheck()
+{
+	ShowField('securid_reg_label');ShowField('securid_register');
+}
+function IsOTPSyntax()
+{
+	// Pas d'OTP géré pour cet utilisateur, on ne fait rien
+	if ($('user_registered').get('value') == '') return;
+	var MIN_SIZE=10;
+	var MAX_SIZE=12;
+	var pass=$('password').get('value');
+	// Vérification de la longueur du mot de passe
+	if ( pass.length <  MIN_SIZE || pass.length > MAX_SIZE) return false;
+	var re = new RegExp("^[0-9]{10,12}$");
+	return pass.match(re);
+}
+function checkotp()
+{
+	// Connexion en mode OTP cochée automatiquement seulement si
+	// l'utilisateur est enregistré
+	if ($('user_registered').get('value') == 'true') {
+		if ( IsOTPSyntax() )
+		{
+			ShowOTPCheck();
+			$('securid_register').set('checked',true);
+		}
+		else
+		{
+			$('securid_register').set('checked',false);
+			HideOTPCheck();
+		}
+	}
+	toggle_securid();
+}
+var otp_enabled=true;
+
+function HideField(field)
+{
+	$(field).setStyle('display', 'none');
+}
+
+function ShowField(field)
+{
+	$(field).setStyle('display', 'inline');
+}
+// Gestion des doublons / affichage ou non des champs de saisie OTP
+function toggle_securid() {
+	var reg_form = $('register_form');
+	if (reg_form == null) {
+		return false;
+	}
+	reg_form.setStyle('display', 'none');
+	if ($('securid_register').get('checked') == true) {
+		if ($('user_registered').get('value') != 'true') {
+			$('securid_user').set('value', '');
+			$('securid_pwd').set('value', '');
+			reg_form.setStyle('display', 'block');
+		}
+	}
+	return false;
+}
+function check_user_options(check_branches) {
+	var previous_user = $('previous_user');
+	var username = $('username').get('value');
+	var sel_etab = $('select_etab');
+	var search_branch = 'default';
+	if (sel_etab != null) {
+		if (sel_etab.getSelected().length > 0) {
+			search_branch = sel_etab.getSelected()[0].get('value');
+		}
+		// CLEON : Affichage d'un message pour aider l'utilisateur
+		// Fait référence a une div homonyme
+		if (search_branch != "")
+		{
+			$('row_etab').setStyle('background-color','transparent');
+			$('row_etab').getElements('td:first-child').setStyles({'border-left':'none'});
+			$('row_etab').getElements('td:last-child').setStyles({'border-right':'none'});
+			$('row_etab').getElements('td').setStyles({'border-top':'none'});
+			HideField("homonyme");
+			ShowField("valider");
+		} else if (username != "")
+		{
+			if (sel_etab.length > 1) {
+				HideField("homonyme");
+				$('row_etab').setStyle('background-color','#FEE');
+				$('row_etab').getElements('td:first-child').setStyles({'border-left':'1px solid black'});
+				$('row_etab').getElements('td:last-child').setStyles({'border-right':'1px solid black'});
+				$('row_etab').getElements('td').setStyles({'border-top':'1px solid black'});
+				$('homonyme').position({relativeTo: $('row_etab'),position: 'bottomLeft',edge: 'topleft'});
+				$("homonyme").setStyle("width",$('row_etab').getComputedSize().width);
+				$("homonyme").setStyle("height",50);
+				ShowField("homonyme");
+				HideField("valider");
+			}
+		}
+	}
+	var cur_user = username + '@' + search_branch;
+	if (previous_user.get('value') != cur_user) {
+		previous_user.set('value', cur_user);
+		var request_check = new Request.JSON({url:'/check_user_options',
+			onSuccess: function(response, responseText)
+			{
+				if ((response.search_branches != undefined) && (check_branches == 'true')) {
+					if (response.search_branches.length > 1) {
+						// doublons repérés : remplissage de la liste d'établissements
+						update_etabs(response.search_branches, search_branch);
+						if ($('row_etab') != null) {
+							$('row_etab').setStyle('display', 'table-row');
+						}
+					}
+					else {
+						if ($('row_etab') != null) {
+							$('row_etab').setStyle('display','none');
+						}
+						if (response.search_branches.length == 1) {
+							// branche unique, on la sélectionne automatiquement
+							update_etabs(response.search_branches, response.search_branches[0]);
+						}
+						else {
+							if (sel_etab != null) {
+								sel_etab.empty();
+							}
+						}
+					}
+					// on revérifie l'enregistrement de l'utilisateur
+					// après mise à jour des branches
+					previous_user.set('value', "");
+					return check_user_options('false');
+				}
+				if ( otp_enabled == true ) {
+					if (response.securid_registered != undefined) {
+						if (response.securid_registered == 'true') {
+							$('password_label').set('text', 'Mot de passe \nou Passcode OTP');
+							// utilisateur déjà enregistré
+							$('user_registered').set('value', 'true');
+							$('securid_reg_label').set('text', 'Connexion par clé OTP');
+						} else {
+							$('password_label').set('text', 'Mot de passe');
+							// affiche le champ d'enregistrement
+							$('securid_register').set('checked',false);
+							$('user_registered').set('value', 'false');
+							$('securid_reg_label').set('text', 'Enregistrer mon identifiant OTP');
+						}
+						ShowOTPCheck();
+						$('securid_user').set('value', '');
+						checkotp();
+					}
+					else {
+						$('password_label').set('text', 'Mot de passe');
+						$('securid_register').set('checked',false);
+						$('user_registered').set('value', '');
+						toggle_securid();
+						HideOTPCheck();
+					}
+				}
+			}
+		});
+		request_check.post('username='+username+'&user_branch='+search_branch+'&check_branches='+check_branches);
+	}
+}
+
+
+// CLEON: Gestion différentes des homonymes
+// Traitement sur la liste des branches afin de les présenter par groupe
+function update_etabs(branches, current_branch) {
+	var sel = $('select_etab');
+	sel.empty();
+	var cur_user=$('username').get('value');
+
+	if (branches.length == 1)
+	{
+		var opt = new Option(branches[0][1],branches[0][0]);
+		opt.selected=true;
+		sel.appendChild(opt);
+		HideField("homonyme");
+		return;
+	}
+
+	var lastBranch=readCookie(COOKIE_NAME+MD5(cur_user));
+
+	var opt = new Option('-- Veuillez choisir --', value="");
+	opt.selected=true;
+	sel.appendChild(opt);
+
+	// Construction d'une HasMap pour pouvoir grouper par Type d'établissement
+	bAcad=false;
+	var groupes=new Hashtable();
+	var login_infos = [];
+	for(var i=0; i < branches.length; i++) {
+		var branche=branches[i][0];
+		var libelle=branches[i][1];
+		var br_host = branche.split(':')[0];
+		if ( host_infos[br_host] != undefined ) {
+			if ( login_infos.contains(host_infos[br_host]) == false ) {
+				login_infos.push(host_infos[br_host]);
+			}
+		}
+		// C'est sans doute une branche d'un établissement répliqué
+		if ( branche.indexOf("localhost") == 0 )
+		{
+			// Récupération du Code RNE dans la branche
+			var re = new RegExp("^localhost:ou=(.*),ou=ac-.*");
+			var m=re.exec(branche);
+			if (m == null) {sel.appendChild(new Option(libelle, branche)); continue;}
+
+			rne=m[1].toUpperCase();
+			if (etabs[rne] == null) {sel.appendChild(new Option(libelle, branche)); continue;}
+
+			var type=etabs[rne].type;
+			var libelle=etabs[rne].libelle;
+			if ( groupes.get(type) == null)
+			{
+				// Nouveau groupe
+				var oGrp=new Element('optgroup');
+				oGrp.setProperty('label',type);
+				groupes.put(type,oGrp);
+			}
+
+			var opt = new Option(libelle, value=branche);
+			if ( lastBranch == branche) opt.selected = true;
+			groupes.get(type).appendChild(opt);
+		} else
+		{
+			bAcad=true;
+
+			var oGrp=new Element('optgroup');
+			oGrp.setProperty('label','Enseignant ou Administratif');
+			//groupes.put("Académique",oGrp);
+
+			var opt = new Option(libelle, branche);
+			oGrp.appendChild(opt);
+
+			sel.appendChild(oGrp);
+			if ( lastBranch == branche) opt.selected = true;
+		}
+	}
+
+	keys=groupes.keys();
+	for(var i=0; i < keys.length; i++)
+		sel.appendChild(groupes.get(keys[i]));
+	// =========================================
+	//$('row_etab').setStyle('display', 'table-row');
+
+	texte="<center>Des <b>homonymes</b> ont été détectés pour l'identifiant <b>"+  cur_user +"</b></center>Veuillez choisir dans la liste ci-dessus l'établissement qui doit vous authentifier.<br>";
+	if (bAcad)
+	{
+		// récupére les libellés dans les tableaux générés dans homonymes.js
+		for(var j=0; j < login_infos.length; j++)
+			texte+= msgs[login_infos[j]];
+	}
+	$('homonymetext').set("html",texte);
+	if (branches.length > 1) {
+		if ($('select_etab').getSelected()[0].get('value') == "") {
+			ShowField("homonyme");
+		}
+	}
+	// ajout d'évènements pour stocker la branche choisie dans un cookie
+	var form = $("cas_auth_form");
+	if (form!=null)
+	{
+		form.addEvent("submit",SetCookie);
+	}
+	var select = $('select_etab');
+	if (select!=null)
+	{
+		select.addEvent("change",SetCookie);
+	}
+}
+var callb_onload="check_user_options('true');toggle_securid();"
+;
+//Pour afficher le mot de passe en clair quand on clique sur l'icone oeil
+function showPassword() {
+	var x = document.getElementById("password");
+	if (x.type === "password") {
+		x.type = "text";
+		document.getElementById("spanEye").className = "glyphicon glyphicon-eye-close";
+	} else {
+		x.type = "password";
+		document.getElementById("spanEye").className = "glyphicon glyphicon-eye-open";
+	}
+}
+window.addEvent('domready', function(){
+  if(Browser.ie)
+    $('avertissement_ie').setStyles({display:"block"});
+});
+</script>
+    </head>
+    <body onload="document.forms['cas_auth_form'].username.focus();setTimeout(callb_onload, 200);">
+    	 <div class="container">
+            <div class="col-md-6 col-md-offset-3">
+                <p id="title-acad" class="title-acad">Portail Intranet Acad&eacute;mique</p>
+            </div>
+            <div class="col-md-6 col-md-offset-3"><hr class="colorgraph"></div>
+            <div class="col-md-6 col-md-offset-3"><div id="title" style="display:none;">Veuillez vous authentifier</div>
+<div id="homonyme" style="display:none;">
+	<div id="homonymetext" style="display:none;"></div>
+</div>
+<div id="oidc" class="oidc_div"></div>
+<div class="row">
+    <div class="col-lg-4">
+      <div class="img-acad img-responsive center-block"></div>
+    </div>
+    <div class="col-lg-8">
+      <form action='login.php' method='post' name='cas_auth_form' id='cas_auth_form'>
+        <input type="hidden" name="lt" value="LT-seshatac-dijonfr-7cfa8fdba6be6312f33666ef8d9e3c85087b7be63b0fe65a88ce857d">
+        <input type="hidden" name="service" value="https://seshat.ac-dijon.fr:8443/saml?ReqInfos=RS_53061eb63a6984ab16c583f2a68a752c975a4e6552310f2432858e05&RelayState=TST-44206-5NMCZ0KGJKP5IJ5TabrgYoIiY8XISTIT"/>
+        
+
+        <table>
+          <div style="margin-bottom: 25px" class="input-group">
+            <span class="input-group-addon"><i class="glyphicon glyphicon-user"></i></span>
+            <label for='username' accesskey='U' class="sr-only">Identifiant</label>
+            <input type='text' tabindex='1' class="form-control" name='username' id='username' title='Identifiant' autocomplete='off' onblur="check_user_options('false')" placeholder="Identifiant" required/>
+            <input type='hidden' name='previous_user' id='previous_user' value=''/>
+          </div>
+          <div style="margin-bottom: 25px" class="input-group">
+            <span class="input-group-addon"><i class="glyphicon glyphicon-lock"></i></span>
+            <label id='password_label' for='password' accesskey='P' class="sr-only">Mot de passe</label>
+            <input type='password' tabindex='2' class="form-control" name='password' id='password' title='Mot de passe' autocomplete='off' onkeyup="checkotp()" placeholder="Mot de passe ou Passcode OTP" required/>
+            <span class="input-group-addon"><i id="spanEye" class="glyphicon glyphicon-eye-open" onclick="showPassword()"></i></span>
+          </div>
+
+          
+        </table>
+        
+<input type='hidden' name='user_registered' id='user_registered' value='false'/>
+<label for='securid_register' style="display:none;" id='securid_reg_label' accesskey='E'>Enregistrer mon identifiant OTP</label>
+<input type='checkbox' style="display:none;" tabindex='3' name='securid_register' onClick='toggle_securid()' id='securid_register'/>
+<div id='register_form' style='display:none;"'<hr><table>
+<tr><td><label for='securid_user' id='securid_user_label' accesskey='I'>Identifiant OTP</label></td>
+<td><input type='text' tabindex='4' name='securid_user' id='securid_user' autocomplete='off' title='Identifiant OTP' /></td></tr>
+<tr><td><label for='securid_pwd' accesskey='J'>Code PIN + Jeton actuel</label></td>
+<td><input type='password' tabindex='5' name='securid_pwd' id='securid_pwd' autocomplete='off' title='Jeton actuel'/></td></tr>
+</table></div>
+
+        <p class="loginhelp">
+          
+        </p>
+
+        <p class="formvalidation">
+          <input id="valider" tabindex='6' class='btn btn-lg btn-primary btn-block' type='submit' alt="Submit" accesskey='O' title='Valider'/>
+        </p>
+      </form>
+      </div>
+    </div>
+ <div class="row">
+            <div class="col-md-12">
+               <div id="gest-mdp"><!--<span class="glyphicon glyphicon-exclamation-sign" aria-hidden="true"> <br></span> <a href="https://extranet.ac-dijon.fr/passina/web/initialisation" target="_blank">J'initialise mon mot de passe - 1ère connexion</a> <br/><br/>-->
+               <span class="glyphicon glyphicon-lock" aria-hidden="true"> <br></span> <a href="https://id.ac-dijon.fr" target="_blank">Gérer mon mot de passe </a><br/><br/>
+               <!--<span class="glyphicon glyphicon-bell" aria-hidden="true"> <br></span> <b><a href="https://extranet.ac-dijon.fr/assistance/assist-personnel" target="_blank" style="font-size:20px">COVID-19: l'assistance téléphonique est exceptionnellement fermée, pour tout problème de connexion, merci d'utiliser ce formulaire</a></b><br/>-->
+               </div>
+             <div id="boxhelp">
+                                        <!--[if IE]><a href="#"><![endif]-->
+                                        <!--[if !IE]><--><a href="#helppopup"><!----><!--[endif]---->
+                                        <div id="copyright">Cliquez ici pour une aide à la connexion</div>
+                                        <!--[if !IE]><--></a><a href="#"><!----><!--[endif]---->
+                                        <div id="helppopup">
+                                                <p></p>
+                                                <span class="glyphicon glyphicon-remove" aria-hidden="true"> <br></span>
+                                                <h3>Vous devez vous identifier avec les informations suivantes :</h3><p></p>
+                                                <ul>
+                                                        <li><p><b>Votre identifiant</b> se compose généralement de la première lettre de votre prénom suivie de votre nom (en minuscules)
+                                                        <br><i>Exemple: Jean Dupond donne jdupond </i></p>
+                                                        <p>Attention en raison d’homonymie votre nom peut être suivi d’un chiffre
+                                                        <br><i>Exemple: Jean Dupond peut donner jdupond1</i></p>
+                                                        <p>Dans le cas de noms composés, un tiret relie les particules
+                                                        <br><i>Exemple: Jean Le Dupond donne jle-dupond</i></p></li>
+                                                <li>Si vous êtes <b>nouvel arrivant</b> vous devez initialiser votre mot de passe en cliquant sur <b>"J'initialise mon mot de passe"</b> depuis la page d'authentification et en utilisant le <b>code INA</b> contenu dans courrier distibué à votre arrivée</li></ul>
+                                                 <p></p><h3>Si vous ne pouvez toujours pas vous connecter </h3><p></p>
+                                                Merci de demander au secrétariat dont vous dépendez de déposer une demande pour vous sur le centre de services
+                                                <!--<ul>
+                                                        <li><p>Si vous êtes personnel du premier degré (écoles maternelles et élémentaires)
+                                                        <br>contactez votre service d’assistance départemental :</p>
+                                                                <ul>
+                                                                        <li>Côte-d’Or : 03.80.44.88.09</li>
+                                                                        <li>Nièvre : 03.86.21.70.24</li>
+                                                                        <li>Saône et Loire : 03.85.22.55.84</li>
+                                                                        <li>Yonne : 03.86.51.50.57</li>
+                                                                </ul>
+                                                        </li><li><p>Pour les autres personnels</p>
+                                                                <ul><li>Service d'assistance académique : 03.80.44.88.09
+                                                                    <br>du lundi au vendredi de 8h00 à 12h30 et de 13h30 à 17h30</li></ul>
+                                                        </li></ul>-->
+
+                                        </div>
+                                        </a>
+                                </div>
+                <div id="message" style="display:none;" class="message"></div>
+                
+                <div id="avertissement"><br/></div>
+
+            </div>
+<div><div><div>
+</div>
+            <div id="veuillez" class="col-md-6 col-md-offset-3 liblogin"><span>Veuillez vous authentifier sur le PIA de l'acad&eacute;mie de Dijon</span></div>
+         </div>
+         <script>
+            var docUrl=document.URL;
+            if ((docUrl.match(/cas.eclat-bfc.fr/))||(docUrl.match(/DIJON-EOLE1D/))||(docUrl.match(/DIJON-EOLE/)))
+            {
+                document.getElementById("title-acad").innerHTML = "<img src='https://dane.ac-besancon.fr/wp-content/uploads/sites/56/2019/09/Eclat_logo-couleur-1024x838.png' alt='ECLAT' style='float: left' width='100px'>ECLAT BFC";
+                document.getElementById("veuillez").innerHTML = "<span>Veuillez vous authentifier sur ECLAT BFC</span>";
+                //document.body.style.backgroundColor = 'white';
+                //document.body.style.backgroundImage = 'none';
+                document.getElementById("username").style.backgroundColor="#F2F5A9";
+                document.getElementById("password").style.backgroundColor="#F2F5A9";
+            }
+
+        </script>
+    </body>
+</html>
